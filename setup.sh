@@ -1,30 +1,42 @@
 #!/bin/bash
 
-# Python GTK Browser Setup Script
-# This script installs the necessary dependencies for the Python GTK browser
+# Python Terminal Browser Setup Script
+# This script sets up the Python terminal browser with minimal dependencies
 
-echo "Setting up Python GTK Browser..."
+echo "Setting up Python Terminal Browser..."
 
-# Detect package manager and install dependencies
-if command -v apt-get &>/dev/null; then
-	echo "Detected Debian/Ubuntu system"
-	sudo apt-get update
-	sudo apt-get install -y python3 python3-pip python3-gi gir1.2-webkit2-4.0
-elif command -v pacman &>/dev/null; then
-	echo "Detected Arch Linux system"
-	sudo pacman -S --needed python python-pip python-gobject webkit2gtk
-elif command -v dnf &>/dev/null; then
-	echo "Detected Fedora system"
-	sudo dnf install -y python3 python3-pip python3-gobject webkit2gtk3
-elif command -v yum &>/dev/null; then
-	echo "Detected RHEL/CentOS system"
-	sudo yum install -y python3 python3-pip python3-gobject webkit2gtk3
-else
-	echo "Unsupported package manager. Please install manually:"
-	echo "- Python 3"
-	echo "- PyGObject (python3-gobject)"
-	echo "- WebKit2GTK (gir1.2-webkit2-4.0 or webkit2gtk)"
+# Check Python version
+if ! command -v python3 &>/dev/null; then
+	echo "❌ Python 3 is not installed. Please install Python 3 first."
 	exit 1
 fi
 
-echo "Setup complete! Run 'python3 Browser.py' to start the browser."
+PYTHON_VERSION=$(python3 -c 'import sys; print(".".join(map(str, sys.version_info[:2])))')
+echo "✅ Found Python $PYTHON_VERSION"
+
+# Create virtual environment if it doesn't exist
+if [ ! -d "venv" ]; then
+	echo "📦 Creating virtual environment..."
+	python3 -m venv venv
+fi
+
+# Activate virtual environment
+echo "🔄 Activating virtual environment..."
+source venv/bin/activate
+
+# Install dependencies (minimal - only requests for enhanced functionality)
+echo "📥 Installing dependencies..."
+pip install requests beautifulsoup4
+
+echo ""
+echo "✅ Setup complete!"
+echo ""
+echo "🚀 To run the browser:"
+echo "   source venv/bin/activate"
+echo "   python3 Browser.py"
+echo ""
+echo "💡 Or run directly:"
+echo "   python3 Browser.py <url>"
+echo ""
+echo "📖 For help:"
+echo "   python3 Browser.py --help"

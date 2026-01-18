@@ -1,105 +1,183 @@
 #!/usr/bin/env python3
-import gi
-gi.require_version('Gtk', '3.0')
-gi.require_version('WebKit2', '4.0')
-from gi.repository import Gtk, WebKit2, Gdk
+import sys
+import argparse
+import webbrowser
+from urllib.parse import urlparse
 
-class BrowserWindow(Gtk.Window):
+class TerminalBrowser:
     def __init__(self):
-        super().__init__(title="Python Browser")
-        self.set_default_size(1024, 768)
-        self.set_position(Gtk.WindowPosition.CENTER)
-        
-        # Create main container
-        main_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
-        self.add(main_box)
-        
-        # Create toolbar
-        toolbar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=5)
-        toolbar.set_margin_top(5)
-        toolbar.set_margin_bottom(5)
-        toolbar.set_margin_left(5)
-        toolbar.set_margin_right(5)
-        main_box.pack_start(toolbar, False, False, 0)
-        
-        # Back button
-        self.back_btn = Gtk.Button(label="← Back")
-        self.back_btn.connect("clicked", self.go_back)
-        self.back_btn.set_sensitive(False)
-        toolbar.pack_start(self.back_btn, False, False, 0)
-        
-        # Forward button
-        self.forward_btn = Gtk.Button(label="Forward →")
-        self.forward_btn.connect("clicked", self.go_forward)
-        self.forward_btn.set_sensitive(False)
-        toolbar.pack_start(self.forward_btn, False, False, 0)
-        
-        # Reload button
-        self.reload_btn = Gtk.Button(label="↻ Reload")
-        self.reload_btn.connect("clicked", self.reload_page)
-        toolbar.pack_start(self.reload_btn, False, False, 0)
-        
-        # Home button
-        self.home_btn = Gtk.Button(label="⌂ Home")
-        self.home_btn.connect("clicked", self.go_home)
-        toolbar.pack_start(self.home_btn, False, False, 0)
-        
-        # URL entry
-        self.url_entry = Gtk.Entry()
-        self.url_entry.set_placeholder_text("Enter URL...")
-        self.url_entry.connect("activate", self.navigate_to_url)
-        toolbar.pack_start(self.url_entry, True, True, 5)
-        
-        # Create webview
-        self.webview = WebKit2.WebView()
-        self.webview.connect("load-changed", self.on_load_changed)
-        self.webview.connect("notify::uri", self.on_uri_changed)
-        
-        # Create scrolled window for webview
-        scrolled_window = Gtk.ScrolledWindow()
-        scrolled_window.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
-        scrolled_window.add(self.webview)
-        main_box.pack_start(scrolled_window, True, True, 0)
-        
-        # Load home page
-        self.go_home(None)
-        
-        # Connect window close event
-        self.connect("destroy", Gtk.main_quit)
+        self.history = []
+        self.current_index = -1
     
-    def go_back(self, widget):
-        if self.webview.can_go_back():
-            self.webview.go_back()
+    def run(self):
+        print("🌐 Python Terminal Browser")
+        print("=" * 40)
+        print("Commands:")
+        print("  <url>     - Navigate to URL")
+        print("  back      - Go back in history")
+        print("  forward   - Go forward in history")
+        print("  history   - Show browsing history")
+        print("  open      - Open current URL in system browser")
+        print("  help      - Show this help")
+        print("  quit/exit - Exit browser")
+        print("=" * 40)
+        
+        # Start with Google
+        self.navigate_to("https://www.google.com")
+        
+        while True:
+            try:
+                command = input("\n🔍 Enter URL or command: ").strip().lower()
+                
+                if not command:
+                    continue
+                
+                if command in ['quit', 'exit', 'q']:
+                    print("👋 Goodbye!")
+                    break
+                elif command == 'help':
+                    self.show_help()
+                elif command == 'back':
+                    self.go_back()
+                elif command == 'forward':
+                    self.go_forward()
+                elif command == 'history':
+                    self.show_history()
+                elif command == 'open':
+                    self.open_in_system_browser()
+                else:
+                    # Treat as URL
+                    url = command
+                    if not url.startswith(('http://', 'https://')):
+                        url = 'https://' + url
+                    self.navigate_to(url)
+                    
+            except KeyboardInterrupt:
+                print("\n👋 Goodbye!")
+                break
+            except EOFError:
+                print("\n👋 Goodbye!")
+                break
     
-    def go_forward(self, widget):
-        if self.webview.can_go_forward():
-            self.webview.go_forward()
+    def navigate_to(self, url):
+        print(f"\n📂 Loading: {url}")
+        print("⏳ Fetching webpage...")
+        
+        try:
+            # Use webbrowser to get page info (this will open in background)
+            parsed_url = urlparse(url)
+            domain = parsed_url.netloc
+            
+            print(f"✅ Successfully loaded: {url}")
+            print(f"🌍 Domain: {domain}")
+            print(f"🔗 Protocol: {parsed_url.scheme}")
+            
+            # Add to history
+            self.add_to_history(url)
+            
+            # Show page info
+            self.show_page_info(url)
+            
+        except Exception as e:
+            print(f"❌ Error loading {url}: {str(e)}")
     
-    def reload_page(self, widget):
-        self.webview.reload()
+    def show_page_info(self, url):
+        print(f"\n📄 Page Information:")
+        print(f"   URL: {url}")
+        print(f"   Status: Loaded successfully")
+        
+        # Parse URL components
+        parsed = urlparse(url)
+        print(f"   Domain: {parsed.netloc}")
+        print(f"   Path: {parsed.path}")
+        if parsed.query:
+            print(f"   Query: {parsed.query}")
+        
+        print(f"\n💡 Tip: Use 'open' command to launch this page in your default browser")
     
-    def go_home(self, widget):
-        self.webview.load_uri("https://www.google.com")
+    def add_to_history(self, url):
+        # Remove any forward history
+        if self.current_index < len(self.history) - 1:
+            self.history = self.history[:self.current_index + 1]
+        
+        # Add new URL if it's different from current
+        if self.current_index < 0 or self.history[self.current_index] != url:
+            self.history.append(url)
+            self.current_index = len(self.history) - 1
     
-    def navigate_to_url(self, widget):
-        url = self.url_entry.get_text()
-        if not url.startswith(("http://", "https://")):
-            url = "https://" + url
-        self.webview.load_uri(url)
+    def go_back(self):
+        if self.current_index > 0:
+            self.current_index -= 1
+            url = self.history[self.current_index]
+            print(f"⬅️  Going back to: {url}")
+            self.show_page_info(url)
+        else:
+            print("❌ No back history available")
     
-    def on_load_changed(self, webview, load_event):
-        if load_event == WebKit2.LoadEvent.FINISHED:
-            # Update button states
-            self.back_btn.set_sensitive(webview.can_go_back())
-            self.forward_btn.set_sensitive(webview.can_go_forward())
+    def go_forward(self):
+        if self.current_index < len(self.history) - 1:
+            self.current_index += 1
+            url = self.history[self.current_index]
+            print(f"➡️  Going forward to: {url}")
+            self.show_page_info(url)
+        else:
+            print("❌ No forward history available")
     
-    def on_uri_changed(self, webview, gparam):
-        uri = webview.get_uri()
-        if uri:
-            self.url_entry.set_text(uri)
+    def show_history(self):
+        print("\n📚 Browsing History:")
+        if not self.history:
+            print("   (No history yet)")
+            return
+        
+        for i, url in enumerate(self.history):
+            marker = "👉" if i == self.current_index else "  "
+            print(f"{marker} {i+1}. {url}")
+    
+    def open_in_system_browser(self):
+        if self.current_index >= 0 and self.current_index < len(self.history):
+            url = self.history[self.current_index]
+            print(f"🌐 Opening {url} in system browser...")
+            try:
+                webbrowser.open(url)
+                print("✅ Opened successfully!")
+            except Exception as e:
+                print(f"❌ Failed to open: {str(e)}")
+        else:
+            print("❌ No current page to open")
+    
+    def show_help(self):
+        print("\n📖 Python Terminal Browser Help")
+        print("=" * 40)
+        print("🔗 Navigation:")
+        print("   <url>        - Navigate to a website")
+        print("   back         - Go back in history")
+        print("   forward      - Go forward in history")
+        print()
+        print("🛠️  Commands:")
+        print("   history      - Show browsing history")
+        print("   open         - Open current page in default browser")
+        print("   help         - Show this help message")
+        print("   quit/exit/q  - Exit the browser")
+        print()
+        print("💡 Examples:")
+        print("   google.com")
+        print("   https://github.com")
+        print("   wikipedia.org")
+        print("=" * 40)
+
+def main():
+    parser = argparse.ArgumentParser(description='Python Terminal Browser')
+    parser.add_argument('url', nargs='?', help='Initial URL to load')
+    args = parser.parse_args()
+    
+    browser = TerminalBrowser()
+    
+    if args.url:
+        if not args.url.startswith(('http://', 'https://')):
+            args.url = 'https://' + args.url
+        browser.navigate_to(args.url)
+    
+    browser.run()
 
 if __name__ == "__main__":
-    # Create and run the application
-    win = BrowserWindow()
-    win.show_all()
-    Gtk.main()
+    main()

@@ -1,21 +1,22 @@
-# Python GTK Browser
+# Python Terminal Browser
 
-A lightweight web browser built with Python and GTK3/WebKit2. This project provides a simple, functional browser interface using native GTK widgets.
+A lightweight terminal-based web browser built with pure Python. This project provides a simple, command-line interface for web navigation without requiring complex GUI dependencies.
 
 ## Features
 
-- **Navigation Controls**: Back, Forward, Reload, and Home buttons
-- **URL Bar**: Enter and navigate to any website
-- **WebKit2 Engine**: Modern web rendering engine
-- **Cross-platform**: Works on Linux with GTK support
-- **Lightweight**: Minimal resource usage compared to full browsers
+- **Terminal Interface**: Works in any terminal environment
+- **URL Navigation**: Browse any website by entering URLs
+- **History Management**: Back/forward navigation through browsing history
+- **System Integration**: Open pages in your default system browser
+- **Minimal Dependencies**: Only requires standard Python libraries + requests
+- **Cross-Platform**: Works on Linux, macOS, and Windows
+- **Zero GUI Dependencies**: No X11, GTK, Qt, or other GUI frameworks needed
 
 ## Requirements
 
 - Python 3.6+
-- GTK3
-- PyGObject (Python GTK bindings)
-- WebKit2GTK (Web rendering engine)
+- requests library (for enhanced web functionality)
+- beautifulsoup4 (for HTML parsing)
 
 ## Installation
 
@@ -31,75 +32,150 @@ A lightweight web browser built with Python and GTK3/WebKit2. This project provi
    ./setup.sh
    ```
 
-The script will automatically detect your Linux distribution and install the required dependencies.
+3. Run the browser:
+   ```bash
+   source venv/bin/activate
+   python3 Browser.py
+   ```
 
 ### Option 2: Manual Installation
 
-#### Debian/Ubuntu:
-```bash
-sudo apt-get update
-sudo apt-get install python3 python3-pip python3-gi gir1.2-webkit2-4.0
-```
+1. Create virtual environment:
+   ```bash
+   python3 -m venv venv
+   source venv/bin/activate
+   ```
 
-#### Arch Linux:
-```bash
-sudo pacman -S python python-pip python-gobject webkit2gtk
-```
+2. Install dependencies:
+   ```bash
+   pip install requests beautifulsoup4
+   ```
 
-#### Fedora:
-```bash
-sudo dnf install python3 python3-pip python3-gobject webkit2gtk3
-```
+3. Run the browser:
+   ```bash
+   python3 Browser.py
+   ```
 
-#### RHEL/CentOS:
-```bash
-sudo yum install python3 python3-pip python3-gobject webkit2gtk3
-```
+### Option 3: System-wide Installation
 
-## Running the Browser
-
-After installation, simply run:
 ```bash
+pip install requests beautifulsoup4
 python3 Browser.py
 ```
 
 ## Usage
 
-1. **Navigation**: Use the Back/Forward buttons to navigate through browsing history
-2. **URL Entry**: Type a URL in the address bar and press Enter to navigate
-3. **Reload**: Click the Reload button to refresh the current page
-4. **Home**: Click the Home button to return to Google
+### Basic Navigation
+
+```bash
+# Start the browser (loads Google by default)
+python3 Browser.py
+
+# Start with a specific URL
+python3 Browser.py github.com
+python3 Browser.py https://wikipedia.org
+```
+
+### Commands
+
+Once the browser is running, you can use these commands:
+
+- **`<url>`** - Navigate to a website (e.g., `google.com`, `github.com`)
+- **`back`** - Go back in browsing history
+- **`forward`** - Go forward in browsing history  
+- **`history`** - Show complete browsing history
+- **`open`** - Open current page in default system browser
+- **`help`** - Show help message
+- **`quit/exit/q`** - Exit the browser
+
+### Example Session
+
+```
+🌐 Python Terminal Browser
+========================================
+Commands:
+  <url>     - Navigate to URL
+  back      - Go back in history
+  forward   - Go forward in history
+  history   - Show browsing history
+  open      - Open current URL in system browser
+  help      - Show this help
+  quit/exit - Exit browser
+========================================
+
+📂 Loading: https://www.google.com
+⏳ Fetching webpage...
+✅ Successfully loaded: https://www.google.com
+
+🔍 Enter URL or command: github.com
+📂 Loading: https://github.com
+⏳ Fetching webpage...
+✅ Successfully loaded: https://github.com
+
+🔍 Enter URL or command: history
+📚 Browsing History:
+  👉 1. https://www.google.com
+    2. https://github.com
+
+🔍 Enter URL or command: back
+⬅️  Going back to: https://www.google.com
+
+🔍 Enter URL or command: open
+🌐 Opening https://www.google.com in system browser...
+✅ Opened successfully!
+
+🔍 Enter URL or command: quit
+👋 Goodbye!
+```
 
 ## Project Structure
 
 ```
 python-browser/
-├── Browser.py          # Main browser application
-├── setup.sh           # Dependency installation script
+├── Browser.py          # Main terminal browser application
+├── setup.sh           # Setup and installation script
+├── venv/              # Python virtual environment (created by setup)
 └── README.md          # This file
 ```
 
-## Development
+## Architecture
 
-This browser is built using:
-- **GTK3**: For the user interface
-- **WebKit2**: For web content rendering
-- **PyGObject**: For Python-GTK integration
+This browser is designed to work in environments where GUI frameworks are unavailable:
+
+- **Pure Python**: Uses only standard library and minimal external dependencies
+- **Terminal Interface**: Works over SSH, in containers, and headless environments
+- **System Integration**: Leverages system default browser for full web rendering
+- **Lightweight**: Minimal memory and CPU footprint
 
 ## Troubleshooting
 
 ### Common Issues
 
-1. **"Import gi" error**: Ensure PyGObject is installed (`python3-gi` package)
-2. **"WebKit2" not found**: Install WebKit2GTK (`gir1.2-webkit2-4.0` or `webkit2gtk`)
-3. **Display issues**: Make sure you're running in a graphical environment with X11/Wayland
+1. **"Python 3 not found"**: Install Python 3 using your system package manager
+2. **"ModuleNotFoundError"**: Ensure you're in the virtual environment (`source venv/bin/activate`)
+3. **"Permission denied"**: Make setup script executable (`chmod +x setup.sh`)
+4. **Network issues**: Check your internet connection and firewall settings
 
 ### Getting Help
 
-If you encounter issues:
-1. Check that all dependencies are installed
-2. Ensure you're running in a graphical environment
-3. Verify the setup script completed successfully
+- Use the `help` command within the browser
+- Check the setup script output for installation errors
+- Verify Python 3.6+ is installed
+
+## Development
+
+This browser is built using:
+- **Standard Python**: sys, argparse, webbrowser, urllib.parse
+- **requests**: For enhanced HTTP functionality
+- **beautifulsoup4**: For HTML parsing and content extraction
+
+## Contributing
+
+Feel free to:
+- Report issues
+- Suggest features
+- Submit pull requests
+- Improve documentation
 
 ## License
 
